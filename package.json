@@ -20,6 +20,7 @@
   "dependencies": {
     "@fontsource-variable/fredoka": "^5.3.0",
     "@fontsource-variable/nunito": "^5.3.0",
+    "chess-engine": "github:Lanthanum89/chess-engine#v0.1.0",
     "chess.js": "^1.4.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
