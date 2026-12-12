@@ -14,6 +14,9 @@ importers:
       '@fontsource-variable/nunito':
         specifier: ^5.3.0
         version: 5.3.0
+      chess-engine:
+        specifier: github:Lanthanum89/chess-engine#b03314bf0bb4d91917bda8b8a9d810f94aa40810
+        version: git+https://git@github.com:Lanthanum89/chess-engine.git#b03314bf0bb4d91917bda8b8a9d810f94aa40810
       chess.js:
         specifier: ^1.4.0
         version: 1.4.0
@@ -1200,6 +1203,11 @@ packages:
 
   caniuse-lite@1.0.30001815:
     resolution: {integrity: sha512-uDybUEyfgbyJJ93J1vikTylBX31AkdVYeVPeffMQpf8XN7hSfr0oZOn4VFOIMNvtU5+rHvC5Udg2TgtJKHm23Q==}
+
+  chess-engine@git+https://git@github.com:Lanthanum89/chess-engine.git#b03314bf0bb4d91917bda8b8a9d810f94aa40810:
+    resolution: {commit: b03314bf0bb4d91917bda8b8a9d810f94aa40810, repo: git@github.com:Lanthanum89/chess-engine.git, type: git}
+    version: 0.1.0
+    engines: {node: '>=22'}
 
   chess.js@1.4.0:
     resolution: {integrity: sha512-BBJgrrtKQOzFLonR0l+k64A98NLemPwNsCskwb+29bRwobUa4iTm51E1kwGPbWXAcfdDa18nad6vpPPKPWarqw==}
@@ -3348,6 +3356,8 @@ snapshots:
       get-intrinsic: 1.3.0
 
   caniuse-lite@1.0.30001815: {}
+
+  chess-engine@git+https://git@github.com:Lanthanum89/chess-engine.git#b03314bf0bb4d91917bda8b8a9d810f94aa40810: {}
 
   chess.js@1.4.0: {}
 

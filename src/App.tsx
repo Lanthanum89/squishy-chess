@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { describeMove } from './moveAnnouncement'
-import type { GameMode } from './gameSave'
+import type { GameMode, MoveInput } from './gameSave'
 import type { Color } from 'chess.js'
-import { LEVELS, pickMove, type Level } from './ai'
+import { engine, LEVELS, type Level } from './engine'
 import Board from './components/Board'
 import Piece from './components/Piece'
 import Segmented from './components/Segmented'
@@ -69,11 +69,19 @@ export default function App() {
 
   useEffect(() => {
     if (!computerTurn) return
-    const id = setTimeout(() => {
-      const move = pickMove(game.fen, level)
-      if (move) game.play(move)
-    }, 700)
-    return () => clearTimeout(id)
+    // The engine thinks in a worker; the short pause keeps the reply from feeling instant.
+    const controller = new AbortController()
+    const pause = new Promise((resolve) => setTimeout(resolve, 700))
+    engine
+      .pickMove(game.fen, level, controller.signal)
+      .then(async (move) => {
+        await pause
+        if (move && !controller.signal.aborted) game.play(move as MoveInput)
+      })
+      .catch((error: unknown) => {
+        if (!(error instanceof DOMException && error.name === 'AbortError')) console.error(error)
+      })
+    return () => controller.abort()
     // fen changes exactly when the position does; game.play only wraps a setState.
     // level re-arms a pending move, so a difficulty change applies to the very next reply.
   }, [computerTurn, game.fen, level])
