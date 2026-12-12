@@ -12,7 +12,7 @@ Pastel chess with squishy, blobby characters instead of pieces. Built as a table
 
 ## Features
 
-- Play as Blush or Blueberry against the computer, with Sleepy, Easy and Tricky difficulty (Play options, saved on the device)
+- Play as Blush or Blueberry against the computer, with Sleepy, Easy, Tricky, Clever and Master difficulty (Play options, saved on the device)
 - Auto, Light and Dark themes (Auto follows the device)
 - Auto / Portrait / Landscape screen choices in Play options, saved on this device. Auto follows device rotation; explicit choices request a screen lock where supported.
 - Pass-and-play with a friend on the same device; Undo takes back one move
@@ -46,7 +46,7 @@ src/
   components/Board.tsx    tap-to-move board, highlights, promotion picker
   components/WinCelebration.tsx  confetti and the You win card
   components/Piece.tsx    renders a piece image from src/assets/pieces
-  ai.ts                   the computer opponent and difficulty levels
+  engine.ts               connects the app to the shared chess-engine worker
   hooks/useGame.ts        game state derived from a move list (undo = pop)
   assets/pieces/          12 transparent WebP pieces, named <colour><type> (e.g. wq = Blush queen)
 public/                   app icons (192, 512 and a padded maskable 512)
@@ -61,12 +61,14 @@ public/                   app icons (192, 512 and a padded maskable 512)
   - Undo takes back your last move and the computer's reply. As Blueberry, the computer's opening move cannot be undone.
 - Winning by checkmate triggers a celebration (confetti, a bouncing king and a Play again card). It respects `prefers-reduced-motion`, and replaying the same mate after an Undo celebrates again.
 - Flip only turns the view round. It does not change who plays which colour.
-- The computer is a small material-counting engine on top of chess.js, deliberately weak. Levels in `src/ai.ts`:
+- The computer is the shared [chess-engine](https://github.com/Lanthanum89/chess-engine) package (also used by Football Chess), pinned to a release tag in `package.json` and run in a Web Worker so the board stays smooth while it thinks. Levels, from gentlest:
   - **Sleepy**: mostly random moves.
-  - **Easy** (default): looks one move ahead, often misses things and sometimes plays a random move.
-  - **Tricky**: looks two moves ahead (spots simple traps and mates in one), with a few random slips.
-- Difficulty is chosen under Play options and saved in `localStorage`. Changing it mid-game applies from the computer's next reply.
-- Tune difficulty via `CONFIG` in `src/ai.ts` (`noise` and `blunder` are the dials). Stockfish was ruled out as far too strong and a large precache asset.
+  - **Easy** (default): looks one move ahead and often slips.
+  - **Tricky**: two moves ahead, a few slips.
+  - **Clever**: three moves ahead, no deliberate slips.
+  - **Master**: up to six moves ahead within about a second and a half.
+- Every level always takes a mate in one. Difficulty is chosen under Play options and saved in `localStorage`. Changing it mid-game applies from the computer's next reply.
+- Tune the levels in the engine repo (`src/levels.ts`), then bump the tag in `package.json`. Stockfish was ruled out as far too strong and a large precache asset.
 - Pieces are raster art (WebP, 256x256, bottom-aligned). To swap a piece, replace its file in `src/assets/pieces` keeping the name and size. Piece heights are deliberately compressed (pawn ~74% of king) so faces stay readable on small squares.
 - Game state is just the list of moves played. The position is rebuilt with chess.js on each change, which is cheap and makes undo trivial.
 
