@@ -72,15 +72,22 @@ export default function App() {
     // The engine thinks in a worker; the short pause keeps the reply from feeling instant.
     const controller = new AbortController()
     const pause = new Promise((resolve) => setTimeout(resolve, 700))
-    engine
-      .pickMove(game.fen, level, controller.signal)
-      .then(async (move) => {
-        await pause
-        if (move && !controller.signal.aborted) game.play(move as MoveInput)
-      })
-      .catch((error: unknown) => {
-        if (!(error instanceof DOMException && error.name === 'AbortError')) console.error(error)
-      })
+    const isAbort = (error: unknown) => error instanceof DOMException && error.name === 'AbortError'
+    const think = async () => {
+      let move
+      try {
+        move = await engine.pickMove(game.fen, level, controller.signal)
+      } catch (error) {
+        if (isAbort(error)) return
+        // The worker failed to start or crashed. The client now searches on the main thread, so ask again.
+        move = await engine.pickMove(game.fen, level, controller.signal)
+      }
+      await pause
+      if (move && !controller.signal.aborted) game.play(move as MoveInput)
+    }
+    think().catch((error: unknown) => {
+      if (!isAbort(error)) console.error(error)
+    })
     return () => controller.abort()
     // fen changes exactly when the position does; game.play only wraps a setState.
     // level re-arms a pending move, so a difficulty change applies to the very next reply.
